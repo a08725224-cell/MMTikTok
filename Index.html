@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MMtiktok</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        body {
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        /* Phone Screen Frame */
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            max-height: 850px;
+            background-color: #000;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Screen Management */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            background-color: #000;
+            overflow-y: auto;
+        }
+        .screen.active {
+            display: flex;
+        }
+
+        /* --- 1. LOGIN SCREEN --- */
+        .login-screen {
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #121212 0%, #000000 100%);
+        }
+        .logo-text {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+            text-shadow: -2px -2px 0px #00f2ea, 2px 2px 0px #ff0050;
+        }
+        .welcome-text {
+            font-size: 20px;
+            color: #ccc;
+            margin-bottom: 35px;
+        }
+        .input-group {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background-color: #1a1a1a;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        .input-group input:focus {
+            border-color: #ff0050;
+        }
+        .btn-group {
+            width: 100%;
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-login {
+            background-color: #fe2c55;
+            color: #fff;
+        }
+        .btn-login:active {
+            background-color: #d81b41;
+        }
+        .btn-signin {
+            background-color: #2f2f2f;
+            color: #fff;
+            border: 1px solid #444;
+        }
+        .btn-signin:active {
+            background-color: #444;
+        }
+        .footer-credit {
+            position: absolute;
+            bottom: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        /* --- 2. MAIN FEED SCREEN --- */
+        .video-feed {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #1f1c2c, #928dab);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .video-placeholder {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+        }
+        .video-placeholder i {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        /* Top Bar */
+        .top-bar {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 10;
+        }
+        .top-tabs {
+            display: flex;
+            gap: 15px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .top-tabs span {
+            color: #aaa;
+            cursor: pointer;
+        }
+        .top-tabs span.active-tab {
+            color: #fff;
+            border-bottom: 2px solid #fff;
+            padding-bottom: 3px;
+        }
+        /* Right Action Sidebar */
+        .right-actions {
+            position: absolute;
+            right: 12px;
+            bottom: 90px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 10;
+        }
+        .action-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+        .action-item i {
+            font-size: 28px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        .action-item span {
+            font-size: 12px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+        /* Video Info Bottom Left */
+        .video-info {
+            position: absolute;
+            left: 15px;
+            bottom: 85px;
+            max-width: 75%;
+            z-index: 10;
+        }
+        .video-info h4 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+        .video-info p {
+            font-size: 14px;
+            color: #eee;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 65px;
+            background-color: #000;
+            border-top: 1px solid #222;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 20;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #888;
+            font-size: 11px;
+            cursor: pointer;
+        }
+        .nav-item.active {
+            color: #fff;
+        }
+        .nav-item i {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+        .add-btn {
+            background: linear-gradient(90deg, #00f2ea 0%, #ff0050 100%);
+            padding: 3px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .add-btn i {
+            background-color: #fff;
+            color: #000;
+            padding: 4px 12px;
+            border-radius: 7px;
+            font-size: 18px;
+            margin: 0;
+        }
+
+        /* --- 3. SETTINGS SCREEN --- */
+        .settings-header {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #222;
+            position: sticky;
+            top: 0;
+            background-color: #000;
+            z-index: 10;
+        }
+        .settings-header i {
+            font-size: 20px;
+            margin-right: 20px;
+            cursor: pointer;
+        }
+        .settings-header h3 {
+            font-size: 18px;
+        }
+        .settings-list {
+            padding: 10px 0 80px 0;
+        }
+        .settings-section-title {
+            padding: 15px 20px 8px 20px;
+            font-size: 12px;
+            color: #888;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .settings-item:active {
+            background-color: #1a1a1a;
+        }
+        .settings-item-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 15px;
+        }
+        .settings-item-left i {
+            width: 22px;
+            text-align: center;
+            color: #ccc;
+        }
+        .settings-item-right {
+            color: #666;
+            font-size: 13px;
+        }
+        .about-box {
+            margin: 20px;
+            padding: 15px;
+            background-color: #151515;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #2a2a2a;
+        }
+        .about-box h4 {
+            color: #fe2c55;
+            margin-bottom: 5px;
+        }
+        .about-box p {
+            color: #aaa;
+            font-size: 13px;
+        }
+        .logout-btn {
+            color: #fe2c55;
+            font-weight: bold;
+            justify-content: center;
+            border-top: 1px solid #222;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <!-- 1. LOGIN SCREEN -->
+        <div id="login-screen" class="screen login-screen active">
+            <div class="logo-text">MMtiktok</div>
+            <div class="welcome-text">Welcome Back</div>
+
+            <!-- 1st Input: Username / Gmail / Phone -->
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Username / Gmail / Phone">
+            </div>
+
+            <!-- 2nd Input: Password -->
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Password">
+            </div>
+
+            <!-- 3rd Buttons: Log In & Sign In -->
+            <div class="btn-group">
+                <button class="btn btn-login" onclick="goToFeed()">Log In</button>
+                <button class="btn btn-signin" onclick="goToFeed()">Sign In</button>
+            </div>
+
+            <div class="footer-credit">Powered by Htan Bue</div>
+        </div>
+
+        <!-- 2. MAIN FEED SCREEN (TIKTOK STYLE) -->
+        <div id="feed-screen" class="screen">
+            <div class="top-bar">
+                <i class="fas fa-tv" style="font-size: 18px;"></i>
+                <div class="top-tabs">
+                    <span>Following</span>
+                    <span class="active-tab">For You</span>
+                </div>
+                <i class="fas fa-search" style="font-size: 18px;"></i>
+            </div>
+
+            <div class="video-feed">
+                <div class="video-placeholder">
+                    <i class="fab fa-tiktok"></i>
+                    <h3>Welcome to MMtiktok!</h3>
+                    <p style="font-size: 13px; margin-top: 5px;">(Video Feed Demo)</p>
+                </div>
+            </div>
+
+            <div class="right-actions">
+                <div class="action-item">
+                    <i class="fas fa-heart" onclick="this.style.color = this.style.color === 'rgb(254, 44, 85)' ? '#fff' : '#fe2c55'"></i>
+                    <span>12.5K</span>
+                </div>
+                <div class="action-item">
+                    <i class="fas fa-comment-dots"></i>
+                    <span>480</span>
+                </div>
+                <div class="action-item">
+                    <i class="fas fa-bookmark"></i>
+                    <span>1.2K</span>
+                </div>
+                <div class="action-item">
+                    <i class="fas fa-share"></i>
+                    <span>320</span>
+                </div>
+            </div>
+
+            <div class="video-info">
+                <h4>@mmtiktok_official</h4>
+                <p>မင်္ဂလာပါ MMtiktok မှ ကြိုဆိုပါတယ်! #MMtiktok #HtanBue</p>
+            </div>
+
+            <!-- Bottom Navigation -->
+            <div class="bottom-nav">
+                <div class="nav-item active" onclick="showScreen('feed-screen')">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-user-friends"></i>
+                    <span>Friends</span>
+                </div>
+                <div class="nav-item">
+                    <div class="add-btn"><i class="fas fa-plus"></i></div>
+                </div>
+                <div class="nav-item">
+                    <i class="fas fa-inbox"></i>
+                    <span>Inbox</span>
+                </div>
+                <div class="nav-item" onclick="showScreen('settings-screen')">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. SETTINGS SCREEN -->
+        <div id="settings-screen" class="screen">
+            <div class="settings-header">
+                <i class="fas fa-arrow-left" onclick="showScreen('feed-screen')"></i>
+                <h3>Settings and privacy</h3>
+            </div>
+
+            <div class="settings-list">
+                <!-- Account -->
+                <div class="settings-section-title">Account</div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="far fa-user"></i> Manage Account</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-lock"></i> Privacy</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-shield-alt"></i> Security & Permissions</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-wallet"></i> Balance</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-share-square"></i> Share Profile</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+
+                <!-- Content & Display -->
+                <div class="settings-section-title">Content & Display</div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="far fa-bell"></i> Notifications</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-video"></i> LIVE</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-language"></i> App Language</div>
+                    <span class="settings-item-right">English / မြန်မာ ></span>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-moon"></i> Dark Mode</div>
+                    <span class="settings-item-right">On ></span>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-clock"></i> Screen Time</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+
+                <!-- Cache & Cellular -->
+                <div class="settings-section-title">Cache & Cellular</div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="far fa-trash-alt"></i> Free up space</div>
+                    <span class="settings-item-right">120 MB ></span>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-signal"></i> Data Saver</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+
+                <!-- Support & About -->
+                <div class="settings-section-title">Support & About</div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="far fa-flag"></i> Report a problem</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="far fa-question-circle"></i> Help Center</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+                <div class="settings-item">
+                    <div class="settings-item-left"><i class="fas fa-file-contract"></i> Terms and Policies</div>
+                    <i class="fas fa-chevron-right settings-item-right"></i>
+                </div>
+
+                <!-- About Us Box -->
+                <div class="about-box">
+                    <h4>About Us - MMtiktok</h4>
+                    <p>Version 1.0.0</p>
+                    <p style="margin-top: 8px; color: #fff; font-weight: bold;">Powered by Htan Bue</p>
+                </div>
+
+                <!-- Log out -->
+                <div class="settings-item logout-btn" onclick="logout()">
+                    Log out
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function goToFeed() {
+            const user = document.getElementById('username').value;
+            // Demo ဖြစ်သောကြောင့် ဘာမှမထည့်လည်း ဝင်လို့ရအောင် လုပ်ပေးထားပါတယ်
+            showScreen('feed-screen');
+        }
+
+        function logout() {
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            showScreen('login-screen');
+        }
+    </script>
+
+</body>
+</html>
